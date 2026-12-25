@@ -2,9 +2,9 @@
 
 # Codex Chat Bridge
 
-**Continue a Codex conversation in Python, even with the desktop app closed.**
+**Continue a Codex desktop conversation in your own app or web page.**
 
-Use your existing Codex sign-in and conversations. No separate API key required.
+Use your existing Codex sign-in. No separate API key required.
 
 ![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-2563eb?style=flat-square)
 ![Standard library](https://img.shields.io/badge/Runtime-stdlib_only-0f766e?style=flat-square)
@@ -14,35 +14,23 @@ Use your existing Codex sign-in and conversations. No separate API key required.
 
 </div>
 
-## What can I do with it?
+## Features
 
-Codex Chat Bridge is a Python module that also comes with a terminal chat and a local web interface.
+Codex Chat Bridge comes with a terminal chat and a local web interface. You can also import the Python module into your app and build a Codex client with just the features you need.
 
-- **Chat without writing code.** Follow the [quick start](#quick-start) to launch either interface. Pick a recent conversation by number in the terminal and ask your next question.
-- **Add chat to your app.** Pass the text from an input field to `bot.ask()`. It returns the full reply as a string you can display or process in your code.
-- **Pick up where you left off.** New messages and replies are saved in the original thread. After a restart, select it again or [pass a saved thread ID](#choosing-a-thread-in-your-app) to skip the picker.
+- **One thread across interfaces.** Close the desktop app and keep chatting. New messages and replies go into the same thread, so you can pick it up again on desktop.
+- **Codex manages context.** Send just the next question. Your app can skip storing, assembling and resending the chat history.
+- **A thread for each project.** Pick a recent conversation or have your app save a thread ID for each project and resume it when the project opens.
+- **Your own interface.** Build a conversation picker and chat box, or add a button that sends selected text to Codex and displays the reply in the same window.
 
-## Continue a conversation in Python
+## Use cases
 
-Try turning a decision about duplicate orders into a Python function. Start by sending this message in the Codex desktop app.
-
-> My orders table has two columns, order ID and last updated. When rows share an order ID, keep only the most recently updated row.
-
-Once Codex replies, you can close the desktop app. Create `demo.py` next to [codex_bridge.py](codex_bridge.py) and paste in this example.
-
-```python
-from codex_bridge import CodexBridge
-
-bot = CodexBridge()
-bot.select_session()
-
-print(bot.ask("Which row did we decide to keep for duplicate orders?"))
-print(bot.ask("Write a Python function that applies that rule."))
-```
-
-Run `python demo.py`. When `select_session()` lists recent conversations, enter the number for the one about orders.
-
-The first question draws on the original conversation to recover the rule. The second question refers to “that rule” to request the function. Both replies appear in your terminal.
+| Integration | Example |
+| :--- | :--- |
+| Paper reader | Send a selected paragraph to the paper's thread and reuse the terminology agreed on in earlier translations. |
+| Code editor | Send the latest error to the project thread so Codex can take previous fixes into account. |
+| Study site | Send a slide excerpt to the course thread and keep the notation and answer format you chose earlier. |
+| Analytics dashboard | Send this week's summary and interpret changes using the metric definitions from your previous discussion. |
 
 ## Quick start
 
@@ -58,16 +46,19 @@ Once the check prints a session count, choose how to chat.
 
 | Interface | Run from the repository root | Next step |
 | :--- | :--- | :--- |
-| Python | `python -m pip install .` | Use the example above in your script |
+| Python | `python -m pip install .` | Add `from codex_bridge import CodexBridge` to your script. |
 | Terminal | `python -X utf8 -m codex_bridge` | Pick a thread by number. Enter a blank line to exit. |
 | Browser | `python -X utf8 web_demo.py` | Ctrl+Enter sends. Ctrl+C in the terminal stops the server. |
 
 To skip installation, copy [codex_bridge.py](codex_bridge.py) next to your script.
 
-## Choosing a thread in your app
+## Python API
 
 | Task | Python |
 | :--- | :--- |
+| Create a bridge | `bot = CodexBridge()` |
+| Pick a thread by number in the terminal | `bot.select_session()` |
+| Send a question and get the full reply as a string | `reply = bot.ask(question)` |
 | List 10 recent threads with `id` and `title` | `bot.list_sessions(limit=10)` |
 | Get the selected ID | `saved_id = bot.thread_id` |
 | Skip the picker using a saved ID | `bot = CodexBridge(thread_id=saved_id)` |
