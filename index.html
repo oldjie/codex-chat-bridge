@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>续聊 · 本机 Codex</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f4f5f0;color:#163635;font:16px/1.65 system-ui,"Microsoft YaHei",sans-serif}
+main{max-width:750px;margin:6vh auto;padding:0 22px}
+header,footer{display:flex;align-items:center;justify-content:space-between;gap:12px}
+h1{font-size:25px;letter-spacing:.04em}
+small{color:#536865;font-size:13px}
+header small{background:#e1ede4;border-radius:16px;padding:4px 12px}
+#log{margin:20px 0;display:grid;gap:14px}
+article{max-width:92%;border-radius:15px 15px 15px 3px;background:white;padding:14px 19px;overflow-wrap:anywhere;white-space:pre-wrap}
+article.me{justify-self:end;color:white;background:#126357;border-radius:15px 15px 3px}
+article b{display:block;font-size:12px;letter-spacing:.06em;margin-bottom:4px;opacity:.78}
+form{padding:14px 18px 16px;background:white;border:1px solid #bccdc6;border-radius:16px}
+form:focus-within{border-color:#126357}
+textarea{width:100%;font:inherit;border:0;outline:0;resize:vertical;min-height:75px}
+button{cursor:pointer;border:none;background:#126357;color:white;padding:9px 22px;border-radius:10px;font:inherit;white-space:nowrap}
+button:disabled{opacity:.5}
+</style>
+<main>
+  <header><h1>继续上次的对话</h1><small>本机 · Codex</small></header>
+  <small>消息会写入终端所选的会话。这里只显示本次打开网页后的问答。</small>
+  <section id="log" aria-live="polite"></section>
+  <form>
+    <textarea aria-label="消息" spellcheck="false" autocomplete="off" maxlength="3000" placeholder="接着问一个问题…" required></textarea>
+    <footer><small id="state" role="status">Ctrl + Enter 发送</small><button>发送 ↗</button></footer>
+  </form>
+</main>
+<script>
+const get = s => document.querySelector(s);
+const form = get('form'), input = get('textarea'), button = get('button'), state = get('#state');
+const zh = navigator.language.toLowerCase().startsWith('zh');
+const tr = (cn, en) => zh ? cn : en;
+if (!zh) {
+  document.documentElement.lang = 'en';
+  document.title = 'Codex Chat Bridge';
+  get('h1').textContent = 'Continue a conversation';
+  get('header small').textContent = 'Local · Codex';
+  get('main > small').textContent = 'Messages go to the selected Codex thread. Only new replies appear here.';
+  input.placeholder = 'Ask a follow-up…';
+  input.setAttribute('aria-label', 'Message');
+  state.textContent = 'Ctrl + Enter to send';
+  button.textContent = 'Send ↗';
+}
+const hint = state.textContent;
+if (location.hash) {
+  sessionStorage.setItem('bridgeKey', location.hash.slice(1));
+  history.replaceState(null, '', '/');
+}
+const key = sessionStorage.getItem('bridgeKey');
+if (!key) {
+  button.disabled = true;
+  state.textContent = tr('请用 web_demo.py 启动网页', 'Launch this page with web_demo.py.');
+}
+function bubble(name, text, cls = '') {
+  const row = document.createElement('article'), label = document.createElement('b');
+  label.textContent = name;
+  row.className = cls;
+  row.append(label, text);
+  get('#log').append(row);
+  form.scrollIntoView({block:'nearest'});
+}
+input.onkeydown = e => {
+  if (e.ctrlKey && e.key === 'Enter' && !e.isComposing) form.requestSubmit();
+};
+form.onsubmit = async e => {
+  e.preventDefault();
+  const question = input.value.trim();
+  if (!question || button.disabled) return;
+  button.disabled = true;
+  input.value = '';
+  state.textContent = tr('等待回复中…', 'Waiting for Codex…');
+  bubble(tr('我', 'Me'), question, 'me');
+  try {
+    const res = await fetch('/ask', {method:'POST', headers:{'X-Local-Key':key}, body:question});
+    const text = await res.text();
+    if (!res.ok) throw Error(res.status === 403 ? tr('链接失效，请重新启动。', 'Link expired. Restart the demo.') :
+        res.status >= 409 ? text : tr('请求失败，请检查启动窗口。', 'Request failed. Check the terminal.'));
+    bubble('Codex', text);
+  } catch (err) {
+    bubble(tr('发送未确认', 'Unconfirmed'), err.message + tr(' 重发前请核对原会话。', ' Check the thread before retrying.'));
+  } finally {
+    button.disabled = false;
+    state.textContent = hint;
+    input.focus();
+  }
+};
+</script>
+</html>
