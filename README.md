@@ -4,7 +4,7 @@
 
 **Continue a Codex conversation in Python, even with the desktop app closed.**
 
-Pick up an existing thread in your script, terminal or browser without copying the chat history.
+Use your existing Codex sign-in and conversations. No separate API key required.
 
 ![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-2563eb?style=flat-square)
 ![Standard library](https://img.shields.io/badge/Runtime-stdlib_only-0f766e?style=flat-square)
@@ -14,18 +14,35 @@ Pick up an existing thread in your script, terminal or browser without copying t
 
 </div>
 
-## Ask a follow-up
+## What can I do with it?
+
+Codex Chat Bridge is a Python module that also comes with a terminal chat and a local web interface.
+
+- **Chat without writing code.** Follow the [quick start](#quick-start) to launch either interface. Pick a recent conversation by number in the terminal and ask your next question.
+- **Add chat to your app.** Pass the text from an input field to `bot.ask()`. It returns the full reply as a string you can display or process in your code.
+- **Pick up where you left off.** New messages and replies are saved in the original thread. After a restart, select it again or [pass a saved thread ID](#choosing-a-thread-in-your-app) to skip the picker.
+
+## Continue a conversation in Python
+
+Try turning a decision about duplicate orders into a Python function. Start by sending this message in the Codex desktop app.
+
+> My orders table has two columns, order ID and last updated. When rows share an order ID, keep only the most recently updated row.
+
+Once Codex replies, you can close the desktop app. Create `demo.py` next to [codex_bridge.py](codex_bridge.py) and paste in this example.
 
 ```python
 from codex_bridge import CodexBridge
 
 bot = CodexBridge()
 bot.select_session()
-print(bot.ask("Summarize our discussion in three points."))
-print(bot.ask("Tell me more about the second point."))
+
+print(bot.ask("Which row did we decide to keep for duplicate orders?"))
+print(bot.ask("Write a Python function that applies that rule."))
 ```
 
-Choose a thread by number in the terminal. Each `ask()` returns a string. The second call can refer to the first reply without passing it back in. After a restart, select the same thread to continue.
+Run `python demo.py`. When `select_session()` lists recent conversations, enter the number for the one about orders.
+
+The first question draws on the original conversation to recover the rule. The second question refers to “that rule” to request the function. Both replies appear in your terminal.
 
 ## Quick start
 
