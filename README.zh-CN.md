@@ -4,7 +4,7 @@
 
 用自己的 Python 程序接着聊已有的 Codex 对话。选好会话后，每次调用 `ask()` 都会得到这轮的最终文字回复。关闭 Codex 桌面端后，也可以继续提问。
 
-**Python 3.10+ · 运行时仅依赖标准库 · 需要本机 Codex CLI · 非官方项目**
+**Python 3.10+ · 运行时仅依赖标准库 · 需要本机 Codex CLI**
 
 ```python
 from codex_bridge import CodexBridge
